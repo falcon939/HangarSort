@@ -61,25 +61,9 @@ namespace MsfsModOrganizer.Tests
         }
 
         [Fact]
-        public void DefaultConfigDir_UsesHangarSort_AndMigratesLegacyDirectoryOnce()
+        public void DefaultConfigDir_UsesHangarSort()
         {
             SettingsManager.DEFAULT_CONFIG_DIR.Should().EndWith(".hangarsort");
-
-            var fs = new MockFileSystem();
-            var legacyDir = @"C:\Users\Pilot\.msfs_mod_organizer";
-            var newDir = @"C:\Users\Pilot\.hangarsort";
-            fs.Directory.CreateDirectory(fs.Path.Combine(legacyDir, "data"));
-            fs.File.WriteAllText(fs.Path.Combine(legacyDir, "settings_v3.json"), """{"SourcePath":"D:\\Downloads"}""");
-            fs.File.WriteAllText(fs.Path.Combine(legacyDir, "linker_presets_v1.json"), "[]");
-            fs.File.WriteAllText(fs.Path.Combine(legacyDir, "data", "airports.csv"), "id,ident");
-
-            SettingsManager.MigrateLegacyDirectoryIfNeeded(legacyDir, newDir, fs).Should().BeTrue();
-            fs.File.Exists(fs.Path.Combine(newDir, "settings_v3.json")).Should().BeTrue();
-            fs.File.Exists(fs.Path.Combine(newDir, "linker_presets_v1.json")).Should().BeTrue();
-            fs.File.Exists(fs.Path.Combine(newDir, "data", "airports.csv")).Should().BeTrue();
-
-            // Second call is a no-op once settings_v3.json exists in .hangarsort
-            SettingsManager.MigrateLegacyDirectoryIfNeeded(legacyDir, newDir, fs).Should().BeFalse();
         }
     }
 }

@@ -208,17 +208,11 @@ namespace MsfsModOrganizer.Services
     {
         private const string DpapiPrefix = "dpapi:";
 
-        public static readonly string LEGACY_CONFIG_DIR = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".msfs_mod_organizer"
-        );
         public static readonly string DEFAULT_CONFIG_DIR = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             ".hangarsort"
         );
         public static readonly string DEFAULT_CONFIG_FILE = Path.Combine(DEFAULT_CONFIG_DIR, "settings_v3.json");
-
-        private static bool _legacyMigrationChecked;
 
         private readonly string _configFile;
         private readonly string _configDir;
@@ -229,61 +223,10 @@ namespace MsfsModOrganizer.Services
         public SettingsManager(string? configPath = null, IFileSystem? fileSystem = null)
         {
             _fileSystem = fileSystem ?? new FileSystem();
-            if (configPath == null && !_legacyMigrationChecked)
-            {
-                _legacyMigrationChecked = true;
-                MigrateLegacyDirectoryIfNeeded(LEGACY_CONFIG_DIR, DEFAULT_CONFIG_DIR, _fileSystem);
-            }
-
             _configFile = configPath ?? DEFAULT_CONFIG_FILE;
             _configDir = _fileSystem.Path.GetDirectoryName(_configFile) ?? DEFAULT_CONFIG_DIR;
             Current = new AppSettings();
             Load();
-        }
-
-        /// <summary>
-        /// Seamlessly copies settings, presets, overrides, history, and caches from the legacy
-        /// %USERPROFILE%\.msfs_mod_organizer folder into %USERPROFILE%\.hangarsort on first launch.
-        /// </summary>
-        public static bool MigrateLegacyDirectoryIfNeeded(string legacyDir, string newDir, IFileSystem? fileSystem = null)
-        {
-            var fs = fileSystem ?? new FileSystem();
-            try
-            {
-                if (!fs.Directory.Exists(legacyDir))
-                    return false;
-
-                var newSettingsFile = fs.Path.Combine(newDir, "settings_v3.json");
-                if (fs.File.Exists(newSettingsFile))
-                    return false;
-
-                fs.Directory.CreateDirectory(newDir);
-                CopyDirectoryMissingFiles(legacyDir, newDir, fs);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Legacy settings migration skipped: {ex.Message}");
-                return false;
-            }
-        }
-
-        private static void CopyDirectoryMissingFiles(string sourceDir, string destDir, IFileSystem fs)
-        {
-            fs.Directory.CreateDirectory(destDir);
-            foreach (var file in fs.Directory.GetFiles(sourceDir))
-            {
-                var destFile = fs.Path.Combine(destDir, fs.Path.GetFileName(file));
-                if (!fs.File.Exists(destFile))
-                {
-                    fs.File.Copy(file, destFile, overwrite: false);
-                }
-            }
-            foreach (var subDir in fs.Directory.GetDirectories(sourceDir))
-            {
-                var destSub = fs.Path.Combine(destDir, fs.Path.GetFileName(subDir));
-                CopyDirectoryMissingFiles(subDir, destSub, fs);
-            }
         }
 
         public void Load()
