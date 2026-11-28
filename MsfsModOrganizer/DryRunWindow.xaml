@@ -1,0 +1,90 @@
+<Window x:Class="MsfsModOrganizer.DryRunWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="Dry-Run Organization Preview" Height="600" Width="940"
+        MinHeight="440" MinWidth="720"
+        WindowStartupLocation="CenterOwner"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontSize="13"
+        Background="{DynamicResource BrandAvionicsDark}"
+        FontFamily="{DynamicResource MaterialDesignFont}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Summary Header Card -->
+        <Border Grid.Row="0" Style="{StaticResource AppCardStyle}" Margin="0 0 0 12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="DRY-RUN SIMULATION (NO FILES MODIFIED YET)" Style="{StaticResource SectionLabelStyle}"/>
+                    <TextBlock x:Name="SummaryHeadline" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SidebarTextBrush}" Margin="0 2 0 0"/>
+                    <TextBlock x:Name="SummarySubtext" FontSize="12" Foreground="{DynamicResource SidebarSubTextBrush}" Margin="0 2 0 0"/>
+                </StackPanel>
+                <materialDesign:PackIcon Grid.Column="1" Kind="ClipboardCheckOutline" Width="34" Height="34"
+                                         Foreground="{DynamicResource BrandAeroBlue}" VerticalAlignment="Center" Opacity="0.85"/>
+            </Grid>
+        </Border>
+
+        <!-- Planned Actions Table -->
+        <DataGrid Grid.Row="1" x:Name="PreviewGrid"
+                  AutoGenerateColumns="False" CanUserAddRows="False"
+                  IsReadOnly="True" HeadersVisibility="Column"
+                  SelectionMode="Single"
+                  materialDesign:DataGridAssist.CellPadding="12 8 8 8"
+                  materialDesign:DataGridAssist.ColumnHeaderPadding="10 8"
+                  Background="{DynamicResource BrandAvionicsPanel}"
+                  BorderBrush="{DynamicResource BrandBorderBrush}"
+                  BorderThickness="1"
+                  Style="{DynamicResource MaterialDesignDataGrid}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="PLANNED ACTION" Binding="{Binding PlannedAction}" Width="140">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="ADDON NAME" Binding="{Binding ModName}" Width="210">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding ModName}"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="VER" Binding="{Binding Version}" Width="65"/>
+                <DataGridTextColumn Header="TYPE" Binding="{Binding Category}" Width="80"/>
+                <DataGridTextColumn Header="PLANNED DESTINATION / NOTE" Binding="{Binding DestinationOrReason}" Width="*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding DestinationOrReason}"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Footer Controls -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 14 0 0">
+            <Button Content="Close Preview" IsCancel="True" Style="{StaticResource SubtleTextButtonStyle}" Margin="0 0 10 0"/>
+            <Button x:Name="ExecuteNowButton" Content="Proceed &amp; Move Now" Click="ExecuteNow_Click"
+                    Style="{StaticResource PrimaryActionButtonStyle}" Padding="20 0"/>
+        </StackPanel>
+    </Grid>
+</Window>

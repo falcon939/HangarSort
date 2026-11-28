@@ -1,0 +1,39 @@
+name: CI — Build & Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Run Tests (.NET 8 Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore MsfsModOrganizer.sln
+
+      - name: Build Release
+        run: dotnet build MsfsModOrganizer.sln --configuration Release --no-restore --nologo
+
+      - name: Run unit & UI smoke tests
+        run: dotnet test MsfsModOrganizer.sln --configuration Release --no-build --nologo --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload test results (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/test-results.trx"
+          if-no-files-found: ignore

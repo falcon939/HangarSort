@@ -1,0 +1,226 @@
+name: Release HangarSort
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag (e.g. v1.5.0)'
+        required: true
+        default: 'v1.5.0'
+        type: string
+      prerelease:
+        description: 'Mark as pre-release'
+        required: false
+        default: false
+        type: boolean
+      draft:
+        description: 'Save as draft release (review before publishing)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test, Package, Sign & Publish Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine release version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ inputs.version }}".Trim()
+          } else {
+            $tag = "${{ github.ref_name }}".Trim()
+          }
+
+          if (-not $tag.StartsWith("v")) {
+            $tag = "v$tag"
+          }
+
+          $clean = $tag.TrimStart("v")
+          if ($clean -notmatch '^\d+\.\d+\.\d+') {
+            Write-Error "Version '$tag' must look like v1.5.0"
+            exit 1
+          }
+
+          $asmVersion = ($clean -split '-')[0]
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "clean=$clean" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "asm_version=$asmVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Preparing release $tag (AssemblyVersion=$asmVersion)"
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore & Run All Tests
+        run: |
+          dotnet restore MsfsModOrganizer.sln
+          dotnet test MsfsModOrganizer.sln --configuration Release --no-restore --nologo
+
+      - name: Publish Framework-Dependent (win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish MsfsModOrganizer/MsfsModOrganizer.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained false `
+            -p:Version=${{ steps.version.outputs.asm_version }} `
+            -p:AssemblyVersion=${{ steps.version.outputs.asm_version }}.0 `
+            -p:FileVersion=${{ steps.version.outputs.asm_version }}.0 `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            --output publish/framework-dependent
+          Copy-Item README.md publish/framework-dependent/
+
+      - name: Publish Standalone Self-Contained (win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish MsfsModOrganizer/MsfsModOrganizer.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=false `
+            -p:Version=${{ steps.version.outputs.asm_version }} `
+            -p:AssemblyVersion=${{ steps.version.outputs.asm_version }}.0 `
+            -p:FileVersion=${{ steps.version.outputs.asm_version }}.0 `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            --output publish/standalone
+          Copy-Item README.md publish/standalone/
+
+      - name: Package Release ZIPs
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+
+          Compress-Archive -Path "publish/framework-dependent/*" `
+            -DestinationPath "dist/HangarSort-$tag-win-x64.zip" `
+            -CompressionLevel Optimal
+
+          Compress-Archive -Path "publish/standalone/*" `
+            -DestinationPath "dist/HangarSort-$tag-win-x64-standalone.zip" `
+            -CompressionLevel Optimal
+
+      # Upload unsigned archives as workflow artifacts (required for SignPath GitHub provenance verification)
+      - name: Upload unsigned framework-dependent ZIP artifact
+        id: upload_fx
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-win-x64
+          path: dist/HangarSort-${{ steps.version.outputs.tag }}-win-x64.zip
+          retention-days: 7
+
+      - name: Upload unsigned standalone ZIP artifact
+        id: upload_sc
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-win-x64-standalone
+          path: dist/HangarSort-${{ steps.version.outputs.tag }}-win-x64-standalone.zip
+          retention-days: 7
+
+      # Optional SignPath Foundation code signing — runs automatically once SIGNPATH_API_TOKEN secret
+      # and SIGNPATH_ORG_ID / SIGNPATH_PROJECT_SLUG / SIGNPATH_POLICY_SLUG repository variables are configured.
+      - name: Sign framework-dependent ZIP with SignPath
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORG_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'HangarSort' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'zip-signing' }}
+          github-artifact-id: ${{ steps.upload_fx.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/fx
+
+      - name: Sign standalone ZIP with SignPath
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORG_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'HangarSort' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'zip-signing' }}
+          github-artifact-id: ${{ steps.upload_sc.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed/sc
+
+      - name: Replace dist ZIPs with signed outputs (when SignPath ran)
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORG_ID != '' }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $signedFx = Get-ChildItem -Path "signed/fx" -Filter "*.zip" -Recurse | Select-Object -First 1
+          $signedSc = Get-ChildItem -Path "signed/sc" -Filter "*.zip" -Recurse | Select-Object -First 1
+          if ($signedFx) { Copy-Item $signedFx.FullName "dist/HangarSort-$tag-win-x64.zip" -Force }
+          if ($signedSc) { Copy-Item $signedSc.FullName "dist/HangarSort-$tag-win-x64-standalone.zip" -Force }
+          Write-Host "Using SignPath-signed release archives."
+
+      - name: Generate SHA-256 Checksums
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $fxZip = "dist/HangarSort-$tag-win-x64.zip"
+          $scZip = "dist/HangarSort-$tag-win-x64-standalone.zip"
+
+          $hashes = @($fxZip, $scZip) | ForEach-Object {
+            $h = (Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant()
+            $name = Split-Path $_ -Leaf
+            "$h  $name"
+          }
+          $hashes | Out-File -FilePath "dist/SHA256SUMS.txt" -Encoding ascii
+          Get-Content "dist/SHA256SUMS.txt"
+
+      - name: Create or Update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $title = "HangarSort $tag"
+
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag already exists — updating release assets..."
+            gh release upload $tag `
+              "dist/HangarSort-$tag-win-x64.zip" `
+              "dist/HangarSort-$tag-win-x64-standalone.zip" `
+              "dist/SHA256SUMS.txt" `
+              --clobber
+          } else {
+            $argsList = @(
+              "release", "create", $tag,
+              "dist/HangarSort-$tag-win-x64.zip",
+              "dist/HangarSort-$tag-win-x64-standalone.zip",
+              "dist/SHA256SUMS.txt",
+              "--title", $title,
+              "--generate-notes"
+            )
+
+            if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+              $argsList += @("--target", "${{ github.sha }}")
+              if ("${{ inputs.prerelease }}" -eq "true") { $argsList += "--prerelease" }
+              if ("${{ inputs.draft }}" -eq "true") { $argsList += "--draft" }
+            } elseif ($tag -match '-') {
+              $argsList += "--prerelease"
+            }
+
+            gh @argsList
+          }

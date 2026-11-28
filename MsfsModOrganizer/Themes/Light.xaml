@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!-- Material Design Theme (Clean Light Slate & Royal Blue) -->
+    <ResourceDictionary.MergedDictionaries>
+        <materialDesign:BundledTheme BaseTheme="Light" PrimaryColor="Blue" SecondaryColor="Blue" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Surfaces & Borders -->
+    <SolidColorBrush x:Key="BrandAvionicsDark" Color="#f1f5f9"/>
+    <SolidColorBrush x:Key="BrandAvionicsPanel" Color="#ffffff"/>
+    <SolidColorBrush x:Key="BrandSurfaceCard" Color="#f8fafc"/>
+    <SolidColorBrush x:Key="BrandSurfaceElevated" Color="#eef2f6"/>
+    <SolidColorBrush x:Key="BrandBorderBrush" Color="#cbd5e1"/>
+
+    <!-- Accent & Semantic Status Brushes -->
+    <SolidColorBrush x:Key="BrandAeroBlue" Color="#2563eb"/>
+    <SolidColorBrush x:Key="BrandAeroBlueHover" Color="#1d4ed8"/>
+    <SolidColorBrush x:Key="BrandAccentSubtle" Color="#dbeafe"/>
+
+    <SolidColorBrush x:Key="StatusConflictBrush" Color="#dc2626"/>
+    <SolidColorBrush x:Key="StatusConflictBgBrush" Color="#1fdc2626"/>
+    <SolidColorBrush x:Key="StatusWarningBrush" Color="#d97706"/>
+    <SolidColorBrush x:Key="StatusWarningBgBrush" Color="#1fd97706"/>
+    <SolidColorBrush x:Key="StatusReadyBrush" Color="#16a34a"/>
+    <SolidColorBrush x:Key="StatusReadyBgBrush" Color="#1f16a34a"/>
+    <SolidColorBrush x:Key="StatusUpdateBrush" Color="#2563eb"/>
+    <SolidColorBrush x:Key="StatusUpdateBgBrush" Color="#1f2563eb"/>
+
+    <!-- Category Tag Brushes -->
+    <SolidColorBrush x:Key="CatSceneryBrush" Color="#0284c7"/>
+    <SolidColorBrush x:Key="CatSceneryBgBrush" Color="#1f0284c7"/>
+    <SolidColorBrush x:Key="CatAircraftBrush" Color="#7c3aed"/>
+    <SolidColorBrush x:Key="CatAircraftBgBrush" Color="#1f7c3aed"/>
+    <SolidColorBrush x:Key="CatLiveryBrush" Color="#db2777"/>
+    <SolidColorBrush x:Key="CatLiveryBgBrush" Color="#1fdb2777"/>
+    <SolidColorBrush x:Key="CatLibraryBrush" Color="#d97706"/>
+    <SolidColorBrush x:Key="CatLibraryBgBrush" Color="#1fd97706"/>
+    <SolidColorBrush x:Key="CatUtilityBrush" Color="#0d9488"/>
+    <SolidColorBrush x:Key="CatUtilityBgBrush" Color="#1f0d9488"/>
+
+    <!-- Typography Brushes -->
+    <SolidColorBrush x:Key="SidebarTextBrush" Color="#0f172a"/>
+    <SolidColorBrush x:Key="SidebarSubTextBrush" Color="#64748b"/>
+    <SolidColorBrush x:Key="StatsBackgroundBrush" Color="#f8fafc"/>
+    <SolidColorBrush x:Key="StatsTextBrush" Color="#1e293b"/>
+
+</ResourceDictionary>

@@ -1,0 +1,781 @@
+<Window x:Class="MsfsModOrganizer.InstalledModsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MsfsModOrganizer"
+        xmlns:controls="clr-namespace:MsfsModOrganizer.Controls"
+        xmlns:vm="clr-namespace:MsfsModOrganizer.ViewModels"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="Installed Addons &amp; Scenery Explorer" Height="780" Width="1220"
+        MinHeight="580" MinWidth="920"
+        WindowStartupLocation="CenterOwner"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontSize="13"
+        Background="{DynamicResource BrandAvionicsDark}"
+        FontFamily="{DynamicResource MaterialDesignFont}">
+    <Window.Resources>
+        <local:BindingProxy x:Key="Proxy" Data="{Binding}" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <local:InverseBoolToVisConverter x:Key="InverseBoolToVisConverter"/>
+        <local:SafeThumbnailConverter x:Key="SafeThumbnailConverter"/>
+        <ControlTemplate x:Key="UnclippedToolTipTemplate" TargetType="{x:Type ToolTip}">
+            <ContentPresenter/>
+        </ControlTemplate>
+        <Style x:Key="SceneryTreeItemStyle" TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+            <Setter Property="ItemContainerStyle" Value="{DynamicResource SceneryTreeItemStyle}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header & Filter Bar -->
+        <Border Grid.Row="0" Style="{StaticResource AppCardStyle}" Margin="0 0 0 8" Padding="14 10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="185"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0 0 14 0">
+                    <TextBlock Text="Installed Addons Manager" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource SidebarTextBrush}"/>
+                    <TextBlock Text="Manage conflicts, audit libraries &amp; disk space, inspect history, or explore world map" FontSize="11" Foreground="{DynamicResource SidebarSubTextBrush}"/>
+                </StackPanel>
+
+                <ComboBox Grid.Column="2" SelectedValue="{Binding GroupByMode}" SelectedValuePath="Tag"
+                          Width="136" VerticalAlignment="Center" Margin="0 0 8 0"
+                          ToolTip="Group installed mods under collapsible headers">
+                    <ComboBoxItem Content="No Grouping" Tag="None"/>
+                    <ComboBoxItem Content="Group: Type" Tag="Type"/>
+                    <ComboBoxItem Content="Group: Conflicts" Tag="Conflicts"/>
+                </ComboBox>
+
+                <ComboBox Grid.Column="3" SelectedValue="{Binding CategoryFilter}" SelectedValuePath="Content" Width="148" VerticalAlignment="Center" Margin="0 0 8 0">
+                    <ComboBoxItem Content="All"/>
+                    <ComboBoxItem Content="Linked (Active)"/>
+                    <ComboBoxItem Content="Unlinked (Disabled)"/>
+                    <ComboBoxItem Content="Conflicts"/>
+                    <ComboBoxItem Content="Addons / Fixes"/>
+                    <ComboBoxItem Content="Warnings"/>
+                    <ComboBoxItem Content="Largest (&gt;1 GB)"/>
+                    <ComboBoxItem Content="Aircraft"/>
+                    <ComboBoxItem Content="Scenery"/>
+                    <ComboBoxItem Content="Livery"/>
+                    <ComboBoxItem Content="Library"/>
+                    <ComboBoxItem Content="Utility"/>
+                    <ComboBoxItem Content="Other"/>
+                </ComboBox>
+
+                <ComboBox Grid.Column="4" SelectedValue="{Binding SimVersionFilter}" SelectedValuePath="Tag" Width="88" VerticalAlignment="Center" Margin="0 0 8 0">
+                    <ComboBoxItem Content="All Sims" Tag="All"/>
+                    <ComboBoxItem Content="FS 2024" Tag="2024"/>
+                    <ComboBoxItem Content="FS 2020" Tag="2020"/>
+                </ComboBox>
+
+                <TextBox Grid.Column="5" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                         materialDesign:HintAssist.Hint="Search ICAO, name, author..."
+                         VerticalAlignment="Center" Margin="0 0 8 0"/>
+
+                <Button Grid.Column="6" Content="Export..." Command="{Binding ExportAddonListCommand}"
+                        Style="{StaticResource SecondaryActionButtonStyle}" Height="32" Padding="10 0" Margin="0 0 6 0"
+                        ToolTip="Export the current addon list to CSV or Markdown"/>
+
+                <Button Grid.Column="7" Content="Clear Cache" Command="{Binding ClearSceneryIndexesCommand}"
+                        Style="{StaticResource SecondaryActionButtonStyle}" Height="32" Padding="10 0" Margin="0 0 6 0"
+                        ToolTip="Clear MSFS 2020/2024 SceneryIndexes (.dat) cache"/>
+
+                <Button Grid.Column="8" Content="Full Rescan" Command="{Binding ForceRescanCommand}"
+                        Style="{StaticResource SecondaryActionButtonStyle}" Height="32" Padding="10 0"
+                        ToolTip="Force a complete disk rescan and refresh the installed mods cache"/>
+            </Grid>
+        </Border>
+
+        <!-- Built-In MSFS Community Linker & Presets Strip -->
+        <Border Grid.Row="1" Style="{StaticResource AppCardStyle}" Margin="0 0 0 10" Padding="12 8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 14 0">
+                    <materialDesign:PackIcon Kind="LinkVariant" Width="16" Height="16" Foreground="{DynamicResource BrandAeroBlue}" VerticalAlignment="Center" Margin="0 0 6 0"/>
+                    <TextBlock Text="COMMUNITY LINKER" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Link Selected" Command="{Binding LinkSelectedCommand}"
+                            IsEnabled="{Binding HasSelectedMod}"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Height="28" Padding="10 0" FontSize="11.5" Margin="0 0 6 0"
+                            ToolTip="Create NTFS junctions in MSFS Community for the selected addon(s)"/>
+                    <Button Content="Unlink Selected" Command="{Binding UnlinkSelectedCommand}"
+                            IsEnabled="{Binding HasSelectedMod}"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Height="28" Padding="10 0" FontSize="11.5" Margin="0 0 10 0"
+                            ToolTip="Remove junctions from MSFS Community without deleting your addon files"/>
+                    <Button Content="Link Filtered" Command="{Binding LinkAllFilteredCommand}"
+                            Style="{StaticResource SubtleTextButtonStyle}" Height="28" Padding="8 0" FontSize="11.5" Margin="0 0 4 0"
+                            ToolTip="Link all addons currently visible in the filtered list"/>
+                    <Button Content="Unlink Filtered" Command="{Binding UnlinkAllFilteredCommand}"
+                            Style="{StaticResource SubtleTextButtonStyle}" Height="28" Padding="8 0" FontSize="11.5" Margin="0 0 4 0"
+                            ToolTip="Unlink all addons currently visible in the filtered list"/>
+                    <Button Content="Clean Dead Links" Command="{Binding CleanBrokenLinksCommand}"
+                            Style="{StaticResource SubtleTextButtonStyle}" Height="28" Padding="8 0" FontSize="11.5"
+                            ToolTip="Remove any dangling junctions in MSFS Community whose target folder was deleted"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="PRESETS:" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                    <ComboBox ItemsSource="{Binding Presets}"
+                              SelectedItem="{Binding SelectedPreset}"
+                              DisplayMemberPath="Name"
+                              Width="140" FontSize="12" VerticalAlignment="Center" Margin="0 0 6 0"
+                              materialDesign:HintAssist.Hint="Select preset..."/>
+                    <Button Content="Apply" Command="{Binding ApplySelectedPresetCommand}"
+                            IsEnabled="{Binding HasSelectedPreset}"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Height="28" Padding="10 0" FontSize="11.5" Margin="0 0 4 0"
+                            ToolTip="Activate only the addons saved in the selected preset"/>
+                    <Button Content="Delete" Command="{Binding DeleteSelectedPresetCommand}"
+                            IsEnabled="{Binding HasSelectedPreset}"
+                            Style="{StaticResource SubtleTextButtonStyle}" Height="28" Padding="8 0" FontSize="11.5" Margin="0 0 10 0"/>
+                    <TextBox Text="{Binding NewPresetName, UpdateSourceTrigger=PropertyChanged}"
+                             materialDesign:HintAssist.Hint="New preset name..."
+                             Width="130" FontSize="12" VerticalAlignment="Center" Margin="0 0 6 0"/>
+                    <Button Content="Save Current" Command="{Binding SaveCurrentAsPresetCommand}"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Height="28" Padding="10 0" FontSize="11.5"
+                            ToolTip="Save all currently linked addons as a named preset"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Multi-Tab Workspace: Addon List + World Explorer + Storage & Libraries + Install History -->
+        <TabControl x:Name="WorkspaceTabs" Grid.Row="2" Background="Transparent" BorderThickness="0">
+            <!-- TAB 1: Installed Mods Table -->
+            <TabItem Header="ADDON LIST">
+                <DataGrid x:Name="InstalledGrid"
+                          ItemsSource="{Binding FilteredMods}"
+                          AutoGenerateColumns="False" CanUserAddRows="False"
+                          IsReadOnly="True" HeadersVisibility="Column"
+                          SelectionMode="Extended"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="True"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Standard"
+                          VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                          SelectionChanged="InstalledGrid_SelectionChanged"
+                          PreviewMouseRightButtonDown="InstalledGrid_PreviewMouseRightButtonDown"
+                          RowStyle="{StaticResource ModRowStyle}"
+                          materialDesign:DataGridAssist.CellPadding="12 8 8 8"
+                          materialDesign:DataGridAssist.ColumnHeaderPadding="10 8"
+                          Background="{DynamicResource BrandAvionicsPanel}"
+                          BorderBrush="{DynamicResource BrandBorderBrush}"
+                          BorderThickness="1"
+                          Margin="0 8 0 0"
+                          Style="{DynamicResource MaterialDesignDataGrid}">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Link Selected in MSFS Community"
+                                      Command="{Binding Data.LinkSelectedCommand, Source={StaticResource Proxy}}"
+                                      Icon="{materialDesign:PackIcon Kind=LinkVariantPlus}"/>
+                            <MenuItem Header="Unlink Selected from MSFS Community"
+                                      Command="{Binding Data.UnlinkSelectedCommand, Source={StaticResource Proxy}}"
+                                      Icon="{materialDesign:PackIcon Kind=LinkVariantOff}"/>
+                            <Separator/>
+                            <MenuItem Header="Toggle Scenery Addon / Fix (Ignore ICAO Conflict)"
+                                      Command="{Binding Data.ToggleIgnoreIcaoConflictCommand, Source={StaticResource Proxy}}"
+                                      Icon="{materialDesign:PackIcon Kind=PuzzleOutline}"/>
+                            <MenuItem Header="Edit Metadata &amp; Re-Sort In Place..."
+                                      Command="{Binding Data.EditAndResortCommand, Source={StaticResource Proxy}}"
+                                      Icon="{materialDesign:PackIcon Kind=FolderSyncOutline}"/>
+                            <MenuItem Header="Rebuild layout.json"
+                                      Command="{Binding Data.RebuildLayoutCommand, Source={StaticResource Proxy}}"
+                                      Icon="{materialDesign:PackIcon Kind=FileRefreshOutline}"/>
+                            <Separator/>
+                            <MenuItem Header="Open Companion Manual / Doc"
+                                      Command="{Binding Data.OpenManualCommand, Source={StaticResource Proxy}}"
+                                      IsEnabled="{Binding Data.CanOpenSelectedManual, Source={StaticResource Proxy}}"
+                                      Icon="{materialDesign:PackIcon Kind=FileDocumentOutline}"/>
+                            <MenuItem Header="Open Folder in Explorer"
+                                      Command="{Binding Data.OpenFolderCommand, Source={StaticResource Proxy}}"
+                                      Icon="{materialDesign:PackIcon Kind=FolderOutline}"/>
+                            <Separator/>
+                            <MenuItem Header="Uninstall Mod(s)..."
+                                      Command="{Binding Data.UninstallModCommand, Source={StaticResource Proxy}}"
+                                      Icon="{materialDesign:PackIcon Kind=TrashCanOutline}"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+
+                    <DataGrid.GroupStyle>
+                        <GroupStyle ContainerStyle="{StaticResource ModGroupItemStyle}"/>
+                    </DataGrid.GroupStyle>
+
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="LINKED" SortMemberPath="IsLinked" Width="66">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsLinked, Mode=OneWay}"
+                                              Command="{Binding Data.ToggleModLinkCommand, Source={StaticResource Proxy}}"
+                                              CommandParameter="{Binding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              ToolTip="Enable / disable (NTFS junction) this addon in MSFS Community"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="215">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding Name}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="SIM" Binding="{Binding SimVersion}" Width="55"/>
+                        <DataGridTextColumn Header="VER" Binding="{Binding PackageVersion}" Width="62"/>
+                        <DataGridTextColumn Header="TYPE" Binding="{Binding Category}" Width="75"/>
+                        <DataGridTextColumn Header="ICAO" Binding="{Binding PrimaryAirportCode}" Width="75"/>
+                        <DataGridTextColumn Header="SIZE" Binding="{Binding FormattedSize}" SortMemberPath="TotalPackageSizeBytes" Width="82"/>
+                        <DataGridTextColumn Header="USED BY" Binding="{Binding RequiredByCountLabel}" SortMemberPath="RequiredByMods.Count" Width="74">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="ToolTip" Value="{Binding RequiredBySummary}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="AUTHOR" Binding="{Binding Creator}" Width="125"/>
+                        <DataGridTextColumn Header="HEALTH / STATUS" Binding="{Binding StatusSummary}" Width="210">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding StatusSummary}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="INSTALLED PATH" Binding="{Binding Path}" Width="*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding Path}"/>
+                                    <Setter Property="Opacity" Value="0.8"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- TAB 2: Scenery Hierarchy Tree & Detailed Slippy World Map -->
+            <TabItem Header="SCENERY WORLD EXPLORER">
+                <Grid Margin="0 8 0 0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="AirportSelectorColumn" Width="340" MinWidth="180" MaxWidth="720"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*" MinWidth="340"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Continent -> Country -> Region -> Airport Tree -->
+                    <Border Grid.Column="0" Style="{StaticResource AppCardStyle}" Padding="10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="CLICK TO FLY TO AIRPORT • DOUBLE-CLICK TO OPEN"
+                                       Style="{StaticResource SectionLabelStyle}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="Click an airport to fly to it on the map • Double-click to open its folder"
+                                       Margin="4 2 0 8"/>
+                            <TreeView Grid.Row="1" x:Name="SceneryTreeView"
+                                      ItemsSource="{Binding SceneryTree}"
+                                      ItemContainerStyle="{StaticResource SceneryTreeItemStyle}"
+                                      SelectedItemChanged="SceneryTreeView_SelectedItemChanged"
+                                      MouseDoubleClick="SceneryTreeView_MouseDoubleClick"
+                                      PreviewMouseRightButtonDown="SceneryTreeView_PreviewMouseRightButtonDown"
+                                      Background="Transparent" BorderThickness="0">
+                                <TreeView.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Link Airport in MSFS Community"
+                                                  Command="{Binding Data.LinkSelectedCommand, Source={StaticResource Proxy}}"
+                                                  IsEnabled="{Binding Data.HasSelectedMod, Source={StaticResource Proxy}}"
+                                                  Icon="{materialDesign:PackIcon Kind=LinkVariantPlus}"/>
+                                        <MenuItem Header="Unlink Airport from MSFS Community"
+                                                  Command="{Binding Data.UnlinkSelectedCommand, Source={StaticResource Proxy}}"
+                                                  IsEnabled="{Binding Data.HasSelectedMod, Source={StaticResource Proxy}}"
+                                                  Icon="{materialDesign:PackIcon Kind=LinkVariantOff}"/>
+                                        <Separator/>
+                                        <MenuItem Header="Toggle Scenery Addon / Fix (Ignore ICAO Conflict)"
+                                                  Command="{Binding Data.ToggleIgnoreIcaoConflictCommand, Source={StaticResource Proxy}}"
+                                                  IsEnabled="{Binding Data.HasSelectedMod, Source={StaticResource Proxy}}"
+                                                  Icon="{materialDesign:PackIcon Kind=PuzzleOutline}"/>
+                                        <MenuItem Header="Edit Metadata &amp; Re-Sort In Place..."
+                                                  Command="{Binding Data.EditAndResortCommand, Source={StaticResource Proxy}}"
+                                                  IsEnabled="{Binding Data.HasSelectedMod, Source={StaticResource Proxy}}"
+                                                  Icon="{materialDesign:PackIcon Kind=FolderSyncOutline}"/>
+                                        <MenuItem Header="Rebuild layout.json"
+                                                  Command="{Binding Data.RebuildLayoutCommand, Source={StaticResource Proxy}}"
+                                                  IsEnabled="{Binding Data.HasSelectedMod, Source={StaticResource Proxy}}"
+                                                  Icon="{materialDesign:PackIcon Kind=FileRefreshOutline}"/>
+                                        <Separator/>
+                                        <MenuItem Header="Open Companion Manual / Doc"
+                                                  Command="{Binding Data.OpenManualCommand, Source={StaticResource Proxy}}"
+                                                  IsEnabled="{Binding Data.CanOpenSelectedManual, Source={StaticResource Proxy}}"
+                                                  Icon="{materialDesign:PackIcon Kind=FileDocumentOutline}"/>
+                                        <MenuItem Header="Open Folder in Explorer"
+                                                  Command="{Binding Data.OpenFolderCommand, Source={StaticResource Proxy}}"
+                                                  IsEnabled="{Binding Data.HasSelectedMod, Source={StaticResource Proxy}}"
+                                                  Icon="{materialDesign:PackIcon Kind=FolderOutline}"/>
+                                        <Separator/>
+                                        <MenuItem Header="Uninstall Mod..."
+                                                  Command="{Binding Data.UninstallModCommand, Source={StaticResource Proxy}}"
+                                                  IsEnabled="{Binding Data.HasSelectedMod, Source={StaticResource Proxy}}"
+                                                  Icon="{materialDesign:PackIcon Kind=TrashCanOutline}"/>
+                                    </ContextMenu>
+                                </TreeView.ContextMenu>
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate DataType="{x:Type vm:SceneryTreeNode}"
+                                                              ItemsSource="{Binding Children}"
+                                                              ItemContainerStyle="{StaticResource SceneryTreeItemStyle}">
+                                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                                            <CheckBox IsThreeState="False"
+                                                      IsChecked="{Binding IsLinkedState, Mode=OneWay}"
+                                                      Command="{Binding Data.ToggleTreeNodeLinkCommand, Source={StaticResource Proxy}}"
+                                                      CommandParameter="{Binding}"
+                                                      Focusable="False"
+                                                      VerticalAlignment="Center"
+                                                      Margin="0 0 8 0"
+                                                      ToolTip="Enable / disable (symlink) all sceneries in this node in MSFS Community"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="Medium" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Subtitle, StringFormat='  — {0}'}" FontSize="11" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                                            <Border Background="{DynamicResource BrandSurfaceElevated}" CornerRadius="8" Padding="6 1" Margin="8 0 0 0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Badge}" FontSize="10" Foreground="{DynamicResource BrandAeroBlue}"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+                            </TreeView>
+                        </Grid>
+                    </Border>
+
+                    <!-- Drag Handle to Resize Left Airport Selector vs World Map -->
+                    <GridSplitter x:Name="SceneryExplorerSplitter"
+                                  Grid.Column="1"
+                                  HorizontalAlignment="Stretch"
+                                  VerticalAlignment="Stretch"
+                                  ResizeDirection="Columns"
+                                  ResizeBehavior="PreviousAndNext"
+                                  ShowsPreview="False"
+                                  Cursor="SizeWE"
+                                  Focusable="False"
+                                  ToolTip="Drag to resize airport selector">
+                        <GridSplitter.Template>
+                            <ControlTemplate TargetType="{x:Type GridSplitter}">
+                                <Grid Background="Transparent">
+                                    <Border x:Name="GripBar"
+                                            Width="4"
+                                            Height="44"
+                                            CornerRadius="2"
+                                            Background="{DynamicResource BrandBorderBrush}"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"/>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="GripBar" Property="Background" Value="{DynamicResource BrandAeroBlue}"/>
+                                        <Setter TargetName="GripBar" Property="Height" Value="60"/>
+                                    </Trigger>
+                                    <Trigger Property="IsDragging" Value="True">
+                                        <Setter TargetName="GripBar" Property="Background" Value="{DynamicResource BrandAeroBlue}"/>
+                                        <Setter TargetName="GripBar" Property="Height" Value="72"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </GridSplitter.Template>
+                    </GridSplitter>
+
+                    <!-- Detailed Slippy Map (Keyless OSM Dark Aviation / OSM Light / Esri Topo up to Zoom 16 Runway Detail) -->
+                    <Border Grid.Column="2" Style="{StaticResource AppCardStyle}" Padding="12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Map Header, Tile Style Selector & Zoom Toolbar -->
+                            <Grid Grid.Row="0" Margin="0 0 0 8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="DETAILED WORLD MAP" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="  (Scroll to zoom • Drag to pan • Click pin to show in airport selector)" FontSize="11" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <ComboBox Grid.Column="1" SelectedValue="{Binding MapProvider}" SelectedValuePath="Tag" Width="170" FontSize="12" VerticalAlignment="Center" Margin="0 0 12 0" ToolTip="Map Layer Style (100% Free / Keyless)">
+                                    <ComboBoxItem Content="Dark Aviation (OSM)" Tag="OsmDark"/>
+                                    <ComboBoxItem Content="OpenStreetMap (Light)" Tag="OSM"/>
+                                    <ComboBoxItem Content="Topographic / Terrain" Tag="EsriTopo"/>
+                                </ComboBox>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="−" Click="ZoomOut_Click" Style="{StaticResource SecondaryActionButtonStyle}" Width="28" Height="26" Padding="0" ToolTip="Zoom Out"/>
+                                    <TextBlock Text="{Binding ZoomDisplay}" Width="44" TextAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12"/>
+                                    <Button Content="+" Click="ZoomIn_Click" Style="{StaticResource SecondaryActionButtonStyle}" Width="28" Height="26" Padding="0" Margin="0 0 8 0" ToolTip="Zoom In"/>
+                                    <Button Content="World" Click="ResetMap_Click" Style="{StaticResource SubtleTextButtonStyle}" Height="26" Padding="8 0" ToolTip="Reset to World Overview"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Grid.Row="1" BorderBrush="{DynamicResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                <controls:SlippyMapControl x:Name="WorldMap"
+                                                           ItemsSource="{Binding MapPins}"
+                                                           ZoomLevel="{Binding MapZoom, Mode=TwoWay}"
+                                                           MapProvider="{Binding MapProvider}"
+                                                           ModPinClicked="WorldMap_ModPinClicked"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 3: Storage Breakdown & Top Largest Addons -->
+            <TabItem Header="STORAGE BREAKDOWN">
+                <Grid Margin="0 8 0 0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="370"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Category Disk Breakdown -->
+                    <Border Grid.Column="0" Style="{StaticResource AppCardStyle}" Padding="14">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="STORAGE BREAKDOWN" Style="{StaticResource SectionLabelStyle}"/>
+                                <TextBlock Text="{Binding StorageHeadlineText}" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource SidebarTextBrush}" Margin="0 4 0 14"/>
+
+                                <ItemsControl ItemsSource="{Binding StorageBreakdown}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0 0 0 12">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding CategoryLabel}" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource SidebarTextBrush}"/>
+                                                        <TextBlock Text="{Binding AddonCount, StringFormat='  ({0})'}" FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding FormattedSize}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource BrandAeroBlue}"/>
+                                                        <TextBlock Text="{Binding PercentDisplay, StringFormat='  •  {0}'}" FontSize="11" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <ProgressBar Value="{Binding PercentOfTotal}" Maximum="100" Height="6" Margin="0 5 0 0"
+                                                             Foreground="{DynamicResource BrandAeroBlue}"
+                                                             Background="{DynamicResource BrandSurfaceElevated}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- Right: Top 30 Largest Installed Addons -->
+                    <Border Grid.Column="2" Style="{StaticResource AppCardStyle}" Padding="12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0 0 0 8">
+                                <TextBlock Text="TOP 30 LARGEST INSTALLED ADDONS" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center"/>
+                                <TextBlock Text="  (Click any row to preview thumbnail, open folder, or uninstall)" FontSize="11" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <DataGrid Grid.Row="1" x:Name="LargestModsGrid"
+                                      ItemsSource="{Binding TopLargestMods}"
+                                      AutoGenerateColumns="False" CanUserAddRows="False"
+                                      IsReadOnly="True" HeadersVisibility="Column"
+                                      SelectionMode="Single"
+                                      SelectionChanged="LargestModsGrid_SelectionChanged"
+                                      RowStyle="{StaticResource ModRowStyle}"
+                                      materialDesign:DataGridAssist.CellPadding="10 7 8 7"
+                                      materialDesign:DataGridAssist.ColumnHeaderPadding="10 8"
+                                      Background="{DynamicResource BrandAvionicsPanel}"
+                                      BorderBrush="{DynamicResource BrandBorderBrush}"
+                                      BorderThickness="1"
+                                      Style="{DynamicResource MaterialDesignDataGrid}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="SIZE" Binding="{Binding FormattedSize}" SortMemberPath="TotalPackageSizeBytes" Width="92">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource BrandAeroBlue}"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="240">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                <Setter Property="ToolTip" Value="{Binding Name}"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="SIM" Binding="{Binding SimVersion}" Width="55"/>
+                                    <DataGridTextColumn Header="TYPE" Binding="{Binding Category}" Width="75"/>
+                                    <DataGridTextColumn Header="ICAO" Binding="{Binding PrimaryAirportCode}" Width="75"/>
+                                    <DataGridTextColumn Header="AUTHOR" Binding="{Binding Creator}" Width="130"/>
+                                    <DataGridTextColumn Header="INSTALLED PATH" Binding="{Binding Path}" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                <Setter Property="ToolTip" Value="{Binding Path}"/>
+                                                <Setter Property="Opacity" Value="0.8"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 4: Persistent Install, Update & Uninstall History -->
+            <TabItem Header="INSTALL HISTORY">
+                <Border Style="{StaticResource AppCardStyle}" Margin="0 8 0 0" Padding="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0 0 0 10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="RECENT INSTALL, UPDATE &amp; UNINSTALL HISTORY" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center"/>
+                                <TextBlock Text="  (Helpful when troubleshooting recent MSFS changes or CTDs)" FontSize="11" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Text="{Binding HistorySearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Filter history..."
+                                     VerticalAlignment="Center" Margin="0 0 8 0"/>
+                            <Button Grid.Column="2" Content="Refresh" Command="{Binding RefreshHistoryCommand}"
+                                    Style="{StaticResource SecondaryActionButtonStyle}" Height="30" Padding="12 0" Margin="0 0 8 0"/>
+                            <Button Grid.Column="3" Content="Clear History" Command="{Binding ClearHistoryCommand}"
+                                    Style="{StaticResource DangerOutlineButtonStyle}" Height="30" Padding="12 0"/>
+                        </Grid>
+
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredHistory}"
+                                  AutoGenerateColumns="False" CanUserAddRows="False"
+                                  IsReadOnly="True" HeadersVisibility="Column"
+                                  EnableRowVirtualization="True"
+                                  materialDesign:DataGridAssist.CellPadding="10 7 8 7"
+                                  materialDesign:DataGridAssist.ColumnHeaderPadding="10 8"
+                                  Background="{DynamicResource BrandAvionicsPanel}"
+                                  BorderBrush="{DynamicResource BrandBorderBrush}"
+                                  BorderThickness="1"
+                                  Style="{DynamicResource MaterialDesignDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="DATE / TIME" Binding="{Binding FormattedTimestamp}" Width="135"/>
+                                <DataGridTextColumn Header="ACTION" Binding="{Binding Action}" Width="95">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource BrandAeroBlue}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="ADDON NAME" Binding="{Binding ModName}" Width="240">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                            <Setter Property="ToolTip" Value="{Binding ModName}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="VERSION" Binding="{Binding VersionInfo}" Width="130"/>
+                                <DataGridTextColumn Header="TYPE" Binding="{Binding Category}" Width="80"/>
+                                <DataGridTextColumn Header="ICAO" Binding="{Binding Icao}" Width="80"/>
+                                <DataGridTextColumn Header="TARGET PATH" Binding="{Binding TargetPath}" Width="*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                            <Setter Property="ToolTip" Value="{Binding TargetPath}"/>
+                                            <Setter Property="Opacity" Value="0.8"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <!-- Selected Addon Thumbnail & Details Preview Strip -->
+        <Border x:Name="SelectedAddonPreviewStrip"
+                Grid.Row="3"
+                Visibility="{Binding HasSelectedMod, Converter={StaticResource BooleanToVisibilityConverter}}"
+                Style="{StaticResource AppCardStyle}"
+                Margin="0 10 0 0"
+                Padding="12 10">
+            <Grid DataContext="{Binding SelectedMod}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Uncropped Thumbnail Preview (with large hover zoom tooltip) + Fallback Placeholder -->
+                <Grid Grid.Column="0" Margin="0 0 14 0" VerticalAlignment="Center">
+                    <Border MaxWidth="220"
+                            Height="88"
+                            CornerRadius="6"
+                            ClipToBounds="True"
+                            Background="{DynamicResource BrandAvionicsDark}"
+                            BorderBrush="{DynamicResource BrandBorderBrush}"
+                            BorderThickness="1"
+                            Visibility="{Binding HasThumbnail, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            ToolTipService.InitialShowDelay="120"
+                            ToolTipService.ShowDuration="25000">
+                        <Border.ToolTip>
+                            <ToolTip Template="{StaticResource UnclippedToolTipTemplate}" HasDropShadow="False">
+                                <Border Background="#1e293b" BorderBrush="#2d3c54" BorderThickness="1" CornerRadius="8" Padding="8">
+                                    <Image Source="{Binding ThumbnailPath, Converter={StaticResource SafeThumbnailConverter}}"
+                                           Stretch="Uniform"
+                                           MaxWidth="460"
+                                           MaxHeight="280"/>
+                                </Border>
+                            </ToolTip>
+                        </Border.ToolTip>
+                        <Image Source="{Binding ThumbnailPath, Converter={StaticResource SafeThumbnailConverter}}"
+                               Stretch="Uniform"
+                               MaxWidth="220"
+                               Height="88"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                    </Border>
+
+                    <Border Width="140"
+                            Height="88"
+                            CornerRadius="6"
+                            Background="{DynamicResource BrandAvionicsDark}"
+                            BorderBrush="{DynamicResource BrandBorderBrush}"
+                            BorderThickness="1"
+                            Visibility="{Binding HasThumbnail, Converter={StaticResource InverseBoolToVisConverter}}">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Opacity="0.65">
+                            <materialDesign:PackIcon Kind="ImageOffOutline" Width="22" Height="22" HorizontalAlignment="Center" Foreground="{DynamicResource SidebarSubTextBrush}"/>
+                            <TextBlock Text="No Thumbnail" FontSize="10.5" Margin="0 4 0 0" HorizontalAlignment="Center" Foreground="{DynamicResource SidebarSubTextBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Selected Addon Metadata -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource SidebarTextBrush}" TextTrimming="CharacterEllipsis" MaxWidth="460"/>
+                        <Border Background="{DynamicResource BrandSurfaceElevated}" CornerRadius="4" Padding="6 1" Margin="8 0 0 0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SimVersion, StringFormat='FS {0}'}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SidebarSubTextBrush}"/>
+                        </Border>
+                        <TextBlock Text="{Binding PackageVersion, StringFormat='  •  v{0}'}" FontSize="12" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Creator, StringFormat='  •  {0}'}" Visibility="{Binding HasCreator, Converter={StaticResource BooleanToVisibilityConverter}}" FontSize="12" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding FormattedSize, StringFormat='  •  {0}'}" Visibility="{Binding HasFormattedSize, Converter={StaticResource BooleanToVisibilityConverter}}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource BrandAeroBlue}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0 4 0 0">
+                        <TextBlock Text="{Binding Category}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrandAeroBlue}"/>
+                        <TextBlock Text="{Binding PrimaryAirportCode, StringFormat='  •  ICAO: {0}'}" Visibility="{Binding HasAirportCode, Converter={StaticResource BooleanToVisibilityConverter}}" FontSize="11.5" Foreground="{DynamicResource SidebarTextBrush}"/>
+                        <TextBlock Text="{Binding StatusSummary, StringFormat='  •  {0}'}" FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" TextTrimming="CharacterEllipsis" MaxWidth="620"/>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding RequiredBySummary}"
+                               Visibility="{Binding HasRequiredByMods, Converter={StaticResource BooleanToVisibilityConverter}}"
+                               FontSize="11"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource BrandAeroBlue}"
+                               Margin="0 3 0 0"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding RequiredBySummary}"/>
+
+                    <TextBlock Text="{Binding Path}"
+                               FontSize="11"
+                               Foreground="{DynamicResource SidebarSubTextBrush}"
+                               Opacity="0.8"
+                               Margin="0 4 0 0"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Path}"/>
+                </StackPanel>
+
+                <!-- Quick Folder Button -->
+                <Button Grid.Column="2"
+                        Content="Open Folder"
+                        Command="{Binding Data.OpenFolderCommand, Source={StaticResource Proxy}}"
+                        CommandParameter="{Binding}"
+                        Style="{StaticResource SecondaryActionButtonStyle}"
+                        Height="32"
+                        Padding="12 0"
+                        Margin="12 0 0 0"
+                        VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Footer Bar & Action Buttons -->
+        <Border Grid.Row="4" Style="{StaticResource AppCardStyle}" Margin="0 10 0 0" Padding="12 8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding StatsText}" FontSize="12" Foreground="{DynamicResource StatsTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <ProgressBar Grid.Column="1" IsIndeterminate="{Binding IsBusy}"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}"
+                             Width="110" Height="5" Foreground="{DynamicResource BrandAeroBlue}" Margin="12 0"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="Open Manual" Command="{Binding OpenManualCommand}"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Height="32" Padding="12 0" Margin="0 0 8 0"
+                            IsEnabled="{Binding CanOpenSelectedManual}"
+                            ToolTip="Open bundled manual or documentation (disabled when no manual is included)"/>
+                    <Button Content="Addon / Fix (Ignore ICAO)" Command="{Binding ToggleIgnoreIcaoConflictCommand}"
+                            Style="{StaticResource SecondaryActionButtonStyle}" Height="32" Padding="12 0" Margin="0 0 8 0"
+                            IsEnabled="{Binding HasSelectedMod}"
+                            ToolTip="Mark selected scenery as an addon/enhancement/fix so sharing an ICAO code does not flag a conflict"/>
+                    <Button Content="Edit &amp; Re-Sort" Command="{Binding EditAndResortCommand}" Style="{StaticResource SecondaryActionButtonStyle}" Height="32" Padding="12 0" Margin="0 0 8 0" IsEnabled="{Binding HasSelectedMod}"/>
+                    <Button Content="Rebuild layout.json" Command="{Binding RebuildLayoutCommand}" Style="{StaticResource SecondaryActionButtonStyle}" Height="32" Padding="12 0" Margin="0 0 8 0" IsEnabled="{Binding HasSelectedMod}"/>
+                    <Button Content="Uninstall" Command="{Binding UninstallModCommand}" Style="{StaticResource DangerOutlineButtonStyle}" Height="32" Padding="12 0" IsEnabled="{Binding HasSelectedMod}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

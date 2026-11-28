@@ -1,0 +1,17 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.log
+
+# Test & coverage outputs
+TestResults/
+*.trx
+coverage*.xml
+
+# Local scratch / build artifacts
+scratch/
+MsfsModOrganizer/build_err.txt

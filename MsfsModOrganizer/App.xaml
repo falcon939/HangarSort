@@ -1,0 +1,231 @@
+<Application x:Class="MsfsModOrganizer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:MsfsModOrganizer"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Default Theme -->
+                <ResourceDictionary Source="Themes/Dark.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <FontFamily x:Key="MaterialDesignFont">Segoe UI, Roboto, sans-serif</FontFamily>
+            <SolidColorBrush x:Key="MaterialDesignSelection" Color="#283b82f6"/>
+
+            <!-- Shared Card Container Style -->
+            <Style x:Key="AppCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource BrandSurfaceCard}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BrandBorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Padding" Value="12"/>
+            </Style>
+
+            <!-- Section Header Label Style -->
+            <Style x:Key="SectionLabelStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource SidebarSubTextBrush}"/>
+            </Style>
+
+            <!-- Primary Action Button -->
+            <Style x:Key="PrimaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Height" Value="38"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Background" Value="{DynamicResource BrandAeroBlue}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BrandAeroBlue}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="6"/>
+            </Style>
+
+            <!-- Secondary Tonal/Outlined Action Button -->
+            <Style x:Key="SecondaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+                <Setter Property="Height" Value="36"/>
+                <Setter Property="FontSize" Value="12.5"/>
+                <Setter Property="FontWeight" Value="Medium"/>
+                <Setter Property="Background" Value="{DynamicResource BrandSurfaceCard}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BrandBorderBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}"/>
+                <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="6"/>
+            </Style>
+
+            <!-- Danger Outlined Action Button -->
+            <Style x:Key="DangerOutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+                <Setter Property="Height" Value="34"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontWeight" Value="Medium"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource StatusConflictBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource StatusConflictBrush}"/>
+                <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="6"/>
+            </Style>
+
+            <!-- Subtle Text Action Button -->
+            <Style x:Key="SubtleTextButtonStyle" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+                <Setter Property="Height" Value="30"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontWeight" Value="Medium"/>
+                <Setter Property="Foreground" Value="{DynamicResource SidebarSubTextBrush}"/>
+                <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="6"/>
+            </Style>
+
+            <!-- Left Navigation Rail Button -->
+            <Style x:Key="NavRailButtonStyle" TargetType="Button">
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="Margin" Value="0 0 0 4"/>
+                <Setter Property="Padding" Value="12 0"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Foreground" Value="{DynamicResource SidebarSubTextBrush}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontWeight" Value="Medium"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="BgBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="BgBorder" Property="Background" Value="{DynamicResource BrandSurfaceCard}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}"/>
+                                </Trigger>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                    <Setter TargetName="BgBorder" Property="Background" Value="{DynamicResource BrandAccentSubtle}"/>
+                                    <Setter TargetName="BgBorder" Property="BorderBrush" Value="{DynamicResource BrandAeroBlue}"/>
+                                    <Setter TargetName="BgBorder" Property="BorderThickness" Value="1"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Clean, Zero-Indent DataGrid Group Header Style (avoids MaterialDesign Expander animation/padding shifts) -->
+            <Style x:Key="ModGroupItemStyle" TargetType="{x:Type GroupItem}">
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type GroupItem}">
+                            <StackPanel>
+                                <Border Background="{DynamicResource BrandAvionicsDark}"
+                                        BorderBrush="{DynamicResource BrandBorderBrush}"
+                                        BorderThickness="0 1 0 1"
+                                        Margin="0 4 0 0">
+                                    <ToggleButton x:Name="GroupToggle" IsChecked="True"
+                                                  Style="{x:Null}"
+                                                  Cursor="Hand"
+                                                  HorizontalAlignment="Stretch"
+                                                  HorizontalContentAlignment="Left"
+                                                  VerticalContentAlignment="Center"
+                                                  Background="Transparent" BorderThickness="0"
+                                                  Padding="14 8">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        Padding="{TemplateBinding Padding}"
+                                                        HorizontalAlignment="Stretch">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <materialDesign:PackIcon x:Name="ChevronIcon"
+                                                                                 Kind="ChevronDown" Width="16" Height="16"
+                                                                                 Foreground="{DynamicResource SidebarSubTextBrush}"
+                                                                                 VerticalAlignment="Center" Margin="0 0 8 0"/>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource BrandAeroBlue}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Name}" Value="Scenery">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource CatSceneryBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Name}" Value="Aircraft">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource CatAircraftBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Name}" Value="Livery">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource CatLiveryBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Name}" Value="Library">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource CatLibraryBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Name}" Value="Utility">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource CatUtilityBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding ItemCount, StringFormat='  ({0} mod(s))'}"
+                                                                   FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="False">
+                                                        <Setter TargetName="ChevronIcon" Property="Kind" Value="ChevronRight"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource BrandSurfaceElevated}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Border>
+                                <ItemsPresenter x:Name="GroupItemsPresenter" Margin="0"/>
+                            </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger SourceName="GroupToggle" Property="IsChecked" Value="False">
+                                    <Setter TargetName="GroupItemsPresenter" Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- DataGrid Row Styles -->
+            <Style x:Key="ModRowStyle" TargetType="DataGridRow">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+                <Setter Property="Opacity" Value="1.0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasWarnings}" Value="True">
+                        <Setter Property="Background" Value="#10f59e0b"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsConflictResolved}" Value="True">
+                        <Setter Property="Background" Value="#1222c55e"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                        <Setter Property="Opacity" Value="0.52"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsUnresolvedConflict}" Value="True">
+                        <Setter Property="Background" Value="#14ef4444"/>
+                    </DataTrigger>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#1c3b82f6"/>
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="#2c3b82f6"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

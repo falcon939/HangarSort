@@ -1,0 +1,137 @@
+===============================================================================
+HangarSort (MSFS Mod Organizer) — Third-Party Software & Data Notices
+===============================================================================
+
+HangarSort incorporates or dynamically links the third-party open-source
+libraries and external data sources listed below. Their respective copyright
+notices and license terms are reproduced in full below.
+
+-------------------------------------------------------------------------------
+TABLE OF CONTENTS
+-------------------------------------------------------------------------------
+1. 7-Zip (7z.dll)                             — GNU LGPL-2.1 + unRAR restriction
+2. SevenZipExtractor (1.0.19)                 — MIT License
+3. CommunityToolkit.Mvvm (8.4.2)              — MIT License
+4. MaterialDesignThemes & Colors (5.3.1)      — MIT License
+5. Microsoft.Xaml.Behaviors.Wpf (1.1.77)      — MIT License
+6. System.IO.Abstractions (22.1.1)            — MIT License
+7. Testably.Abstractions.FileSystem.Interface — MIT License
+8. CsvHelper (33.1.0)                         — Apache License 2.0 (or MS-PL)
+9. Map Tiles & Online Datasets                — Attributions & Public Domain
+
+
+===============================================================================
+1. 7-ZIP (7z.dll) — GNU LGPL-2.1 WITH unRAR RESTRICTION
+===============================================================================
+7-Zip Copyright (C) 1999-2024 Igor Pavlov.
+Project URL: https://www.7-zip.org/
+
+7z.dll is dynamically linked and distributed as a separate, user-replaceable
+shared library (x64/7z.dll, x86/7z.dll) via the SevenZipExtractor package.
+
+7-Zip is free software distributed under the GNU Lesser General Public License
+version 2.1 (GNU LGPL-2.1), with the unRAR restriction for RAR decompression
+code:
+  - Most of the source code is under the GNU LGPL license.
+  - The unRAR code is under a mixed license: GNU LGPL + unRAR restrictions.
+    The unRAR restriction states that you may not use the unRAR source code to
+    re-create the RAR compression algorithm.
+  - Some files are under the BSD 3-clause license or public domain.
+
+GNU LESSER GENERAL PUBLIC LICENSE, Version 2.1, February 1999:
+  This library is free software; you can redistribute it and/or modify it under
+  the terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation; either version 2.1 of the License, or (at your option)
+  any later version.
+
+  This library is distributed in the hope that it will be useful, but WITHOUT
+  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+  details: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+
+Full source code for 7-Zip is available at: https://www.7-zip.org/download.html
+
+
+===============================================================================
+2–7. MIT-LICENSED LIBRARIES
+===============================================================================
+The following libraries are licensed under the MIT License:
+
+- SevenZipExtractor (1.0.19)
+  Copyright (c) 2015-2025 Eugene Sichkar (adoconnection)
+  https://github.com/adoconnection/SevenZipExtractor
+
+- CommunityToolkit.Mvvm (8.4.2)
+  Copyright (c) .NET Foundation and Contributors. All rights reserved.
+  https://github.com/CommunityToolkit/dotnet
+
+- MaterialDesignThemes (5.3.1) & MaterialDesignColors (5.3.1)
+  Copyright (c) James Willock / Mulholland Software Ltd and Contributors
+  https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit
+
+- Microsoft.Xaml.Behaviors.Wpf (1.1.77)
+  Copyright (c) Microsoft Corporation. All rights reserved.
+  https://github.com/Microsoft/XamlBehaviorsWpf
+
+- System.IO.Abstractions (22.1.1)
+  Copyright (c) 2010-2026 Tatham Oddie & Contributors
+  https://github.com/TestableIO/System.IO.Abstractions
+
+- Testably.Abstractions.FileSystem.Interface (10.1.0)
+  Copyright (c) 2024-2026 Testably
+  https://github.com/Testably/Testably.Abstractions
+
+MIT License Text:
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+
+===============================================================================
+8. CSVHELPER (33.1.0) — APACHE LICENSE 2.0 (DUAL-LICENSED WITH MS-PL)
+===============================================================================
+Copyright (c) 2009-2024 Josh Close
+Project URL: https://joshclose.github.io/CsvHelper/
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+
+===============================================================================
+9. MAP TILES & ONLINE DATA SOURCES
+===============================================================================
+- OpenStreetMap Map Tiles (tile.openstreetmap.org)
+  Map data © OpenStreetMap contributors — Open Database License (ODbL 1.0)
+  https://www.openstreetmap.org/copyright
+
+- Esri World Topographic Map Tiles (services.arcgisonline.com)
+  Tiles © Esri & Contributors (Esri, HERE, Garmin, Intermap, USGS, METI/NASA)
+  https://www.esri.com/
+
+- OurAirports Airport, Country & Region CSV Data
+  Public Domain — https://ourairports.com/data/
+
+- Country Flag Icons
+  Public Domain flag images served via Flagpedia / FlagCDN (https://flagcdn.com/)

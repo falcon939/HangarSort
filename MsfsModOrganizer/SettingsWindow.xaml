@@ -1,0 +1,402 @@
+<Window x:Class="MsfsModOrganizer.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MsfsModOrganizer"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="HangarSort Settings" Width="800" Height="610" MinWidth="720" MinHeight="520"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BrandAvionicsDark}"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        FontFamily="{DynamicResource MaterialDesignFont}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT NAVIGATION RAIL -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource BrandAvionicsDark}"
+                BorderBrush="{DynamicResource BrandBorderBrush}"
+                BorderThickness="0 0 1 0"
+                Padding="14 18 14 14">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Top" Margin="6 0 0 18">
+                    <TextBlock Text="PREFERENCES" Style="{StaticResource SectionLabelStyle}"/>
+                    <TextBlock Text="Settings" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource SidebarTextBrush}" Margin="0 2 0 0"/>
+                    <TextBlock Text="Configure library, scenery &amp; MSFS" FontSize="11" Foreground="{DynamicResource SidebarSubTextBrush}" Margin="0 2 0 0"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Top">
+                    <Button x:Name="NavFoldersBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSection_Click" CommandParameter="0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="FolderCogOutline" Width="18" Height="18" VerticalAlignment="Center" Margin="0 0 10 0"/>
+                            <TextBlock Text="Folders &amp; Linker" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavSceneryBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSection_Click" CommandParameter="1">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="MapMarkerPath" Width="18" Height="18" VerticalAlignment="Center" Margin="0 0 10 0"/>
+                            <TextBlock Text="Scenery Folders" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavLaunchersBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSection_Click" CommandParameter="2">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="Airplane" Width="18" Height="18" VerticalAlignment="Center" Margin="0 0 10 0"/>
+                            <TextBlock Text="MSFS &amp; Launchers" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="NavGeneralBtn" Style="{StaticResource NavRailButtonStyle}" Click="NavSection_Click" CommandParameter="3">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="TuneVariant" Width="18" Height="18" VerticalAlignment="Center" Margin="0 0 10 0"/>
+                            <TextBlock Text="General &amp; Archives" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom"
+                        Background="{DynamicResource BrandSurfaceCard}"
+                        BorderBrush="{DynamicResource BrandBorderBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="10">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="InformationOutline" Width="15" Height="15"
+                                                 Foreground="{DynamicResource BrandAeroBlue}"
+                                                 VerticalAlignment="Top" Margin="0 1 7 0"/>
+                        <TextBlock Text="Settings apply immediately when you click Save Settings."
+                                   FontSize="11" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SidebarSubTextBrush}" Width="140"/>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <!-- RIGHT CONTENT AREA -->
+        <Grid Grid.Column="1" Background="{DynamicResource BrandAvionicsPanel}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Section Header Banner -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource BrandAvionicsDark}"
+                    BorderBrush="{DynamicResource BrandBorderBrush}"
+                    BorderThickness="0 0 0 1"
+                    Padding="22 14">
+                <StackPanel>
+                    <TextBlock x:Name="SectionTitleText" Text="Folders &amp; Community Linker"
+                               FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTextBrush}"/>
+                    <TextBlock x:Name="SectionSubtitleText"
+                               Text="Configure where downloaded addons come from, where they are stored, and how they link into MSFS."
+                               FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" Margin="0 2 0 0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Scrollable Active Section Content -->
+            <ScrollViewer x:Name="ContentScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="22 18">
+                <Grid>
+                    <!-- ========================================== -->
+                    <!-- SECTION 0: FOLDERS & COMMUNITY LINKER      -->
+                    <!-- ========================================== -->
+                    <StackPanel x:Name="PanelFolders" Visibility="Visible">
+                        <Border Style="{StaticResource AppCardStyle}" Margin="0 0 0 14" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="ADDON FOLDERS" Style="{StaticResource SectionLabelStyle}" Margin="0 0 10 0"/>
+
+                                <TextBlock Text="Source Folder (Downloads / Archives)" FontSize="12" FontWeight="Medium" Margin="0 0 0 4"/>
+                                <Grid Margin="0 0 0 12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="SourcePathTextBox" materialDesign:HintAssist.Hint="Folder containing newly downloaded mods or archives"/>
+                                    <Button Grid.Column="1" Margin="8 0 0 0" Content="Browse..." Click="BrowseSource_Click" Style="{StaticResource SecondaryActionButtonStyle}" Height="32"/>
+                                </Grid>
+
+                                <TextBlock Text="Target Storage Folder (Organized Addons Library)" FontSize="12" FontWeight="Medium" Margin="0 0 0 4"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TargetPathTextBox" materialDesign:HintAssist.Hint="Root library folder where HangarSort organizes all addons"/>
+                                    <Button Grid.Column="1" Margin="8 0 0 0" Content="Browse..." Click="BrowseTarget_Click" Style="{StaticResource SecondaryActionButtonStyle}" Height="32"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource AppCardStyle}" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="BUILT-IN MSFS COMMUNITY LINKER" Style="{StaticResource SectionLabelStyle}" Margin="0 0 0 6"/>
+                                <TextBlock Text="HangarSort links enabled addons from your Target Library into MSFS Community using zero-admin NTFS directory junctions."
+                                           FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" TextWrapping="Wrap" Margin="0 0 0 12"/>
+
+                                <TextBlock Text="MSFS Community Folder" FontSize="12" FontWeight="Medium" Margin="0 0 0 4"/>
+                                <Grid Margin="0 0 0 6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CommunityPathTextBox" materialDesign:HintAssist.Hint="Path to MSFS Community folder (e.g. ...\Packages\Community)"/>
+                                    <Button x:Name="AutoDetectCommunityButton" Grid.Column="1" Margin="8 0 0 0" Content="Auto-Detect" Click="AutoDetectCommunity_Click" Style="{StaticResource SecondaryActionButtonStyle}" Height="32"
+                                            ToolTip="Auto-detect MSFS 2024 / 2020 Community folder from UserCfg.opt"/>
+                                    <Button Grid.Column="2" Margin="6 0 0 0" Content="Browse..." Click="BrowseCommunity_Click" Style="{StaticResource SecondaryActionButtonStyle}" Height="32"/>
+                                </Grid>
+
+                                <TextBlock x:Name="CommunityDetectStatusText" FontSize="11.5" Foreground="{DynamicResource BrandAeroBlue}" Margin="0 0 0 10" Visibility="Collapsed"/>
+
+                                <CheckBox x:Name="AutoLinkNewModsCheckBox"
+                                          Content="Automatically link newly organized or updated addons into MSFS Community"
+                                          Margin="0 4 0 0"
+                                          FontSize="12.5"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ========================================== -->
+                    <!-- SECTION 1: SCENERY FOLDERS                 -->
+                    <!-- ========================================== -->
+                    <StackPanel x:Name="PanelScenery" Visibility="Collapsed">
+                        <Border Style="{StaticResource AppCardStyle}" Margin="0 0 0 14" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="STATE &amp; REGION SUBFOLDER MODE" Style="{StaticResource SectionLabelStyle}" Margin="0 0 0 10"/>
+
+                                <Grid Margin="0 0 0 12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="260"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0 0 12 0">
+                                        <TextBlock Text="Scenery State / Region Folders" FontSize="13" FontWeight="Medium"/>
+                                        <TextBlock Text="Choose whether airport sceneries are nested inside a State / Province folder under each Country."
+                                                   FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" TextWrapping="Wrap" Margin="0 2 0 0"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" x:Name="SceneryRegionModeComboBox" VerticalAlignment="Center"
+                                              SelectionChanged="SceneryRegionMode_SelectionChanged">
+                                        <ComboBoxItem Content="All Countries (Country / State)" Tag="All"/>
+                                        <ComboBoxItem Content="Only Selected Countries" Tag="SelectedOnly"/>
+                                        <ComboBoxItem Content="Off (Country Only)" Tag="None"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <!-- Live Folder Path Preview -->
+                                <Border Background="{DynamicResource BrandAvionicsDark}"
+                                        BorderBrush="{DynamicResource BrandBorderBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="12 10">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0 0 0 6">
+                                            <materialDesign:PackIcon Kind="FolderOpenOutline" Width="14" Height="14"
+                                                                     Foreground="{DynamicResource BrandAeroBlue}" VerticalAlignment="Center" Margin="0 0 6 0"/>
+                                            <TextBlock Text="LIVE FOLDER PATH PREVIEW" Style="{StaticResource SectionLabelStyle}" Foreground="{DynamicResource BrandAeroBlue}"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="PreviewUsPathText" FontFamily="Consolas" FontSize="11.5" Foreground="{DynamicResource SidebarTextBrush}" Margin="0 0 0 3"/>
+                                        <TextBlock x:Name="PreviewNlPathText" FontFamily="Consolas" FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" Margin="0 10 0 0">
+                                    <materialDesign:PackIcon Kind="SwapHorizontal" Width="15" Height="15"
+                                                             Foreground="{DynamicResource StatusReadyBrush}" VerticalAlignment="Center" Margin="0 0 6 0"/>
+                                    <TextBlock Text="Changing this setting will ask to reorganize your existing installed sceneries and update Community links automatically."
+                                               FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Interactive Country Picker + Live Validation (shown when SelectedOnly is active) -->
+                        <Border x:Name="SceneryRegionPickerPanel"
+                                Style="{StaticResource AppCardStyle}"
+                                Padding="16"
+                                Visibility="Collapsed">
+                            <StackPanel>
+                                <Grid Margin="0 0 0 8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="COUNTRIES USING STATE / REGION SUBFOLDERS" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Common Large" Click="PresetLargeCountries_Click"
+                                            Style="{StaticResource SubtleTextButtonStyle}" Height="26" Padding="8 0" FontSize="11.5" Margin="0 0 4 0"
+                                            ToolTip="Select US, CA, AU, BR, DE, GB, FR"/>
+                                    <Button Grid.Column="2" Content="Clear" Click="ClearCountries_Click"
+                                            Style="{StaticResource SubtleTextButtonStyle}" Height="26" Padding="8 0" FontSize="11.5"/>
+                                </Grid>
+
+                                <TextBox x:Name="SceneryRegionCountriesTextBox"
+                                         TextChanged="SceneryRegionCountries_TextChanged"
+                                         materialDesign:HintAssist.Hint="Selected ISO codes or country names (e.g. US, CA, DE)"
+                                         FontSize="12.5" Margin="0 0 0 6"/>
+
+                                <!-- Live Validation Message -->
+                                <TextBlock x:Name="SceneryRegionValidationText" FontSize="11.5" TextWrapping="Wrap" Margin="0 0 0 10"/>
+
+                                <!-- Searchable Country Checkbox Picker -->
+                                <TextBox x:Name="CountrySearchTextBox"
+                                         TextChanged="CountrySearch_TextChanged"
+                                         materialDesign:HintAssist.Hint="Filter countries to check/uncheck (e.g. United States, Germany, Netherlands)..."
+                                         FontSize="12" Margin="0 0 0 8"/>
+
+                                <ListBox x:Name="CountryPickerListBox"
+                                         Height="195"
+                                         Background="{DynamicResource BrandAvionicsDark}"
+                                         BorderBrush="{DynamicResource BrandBorderBrush}"
+                                         BorderThickness="1"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      Click="CountryOption_CheckChanged"
+                                                      Margin="4 2" VerticalContentAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Image local:CountryFlagAssist.CountryCode="{Binding Code}"
+                                                           Width="18" Height="12" Margin="2 0 8 0" Stretch="UniformToFill"
+                                                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Code, StringFormat='  ({0})'}" FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ========================================== -->
+                    <!-- SECTION 2: MSFS & EXTERNAL LAUNCHERS       -->
+                    <!-- ========================================== -->
+                    <StackPanel x:Name="PanelLaunchers" Visibility="Collapsed">
+                        <Border Style="{StaticResource AppCardStyle}" Margin="0 0 0 14" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="MICROSOFT FLIGHT SIMULATOR" Style="{StaticResource SectionLabelStyle}" Margin="0 0 0 6"/>
+                                <TextBlock Text="Configure the simulator executable or MS Store / Steam launch URI triggered by the Launch MSFS button."
+                                           FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" TextWrapping="Wrap" Margin="0 0 0 12"/>
+
+                                <TextBlock Text="MSFS Launch Target" FontSize="12" FontWeight="Medium" Margin="0 0 0 4"/>
+                                <Grid Margin="0 0 0 6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="MsfsLaunchPathTextBox" materialDesign:HintAssist.Hint="Auto-Detected MS Store / Steam target or FlightSimulator.exe"/>
+                                    <Button x:Name="AutoDetectMsfsButton" Grid.Column="1" Margin="8 0 0 0" Content="Auto-Detect" Click="AutoDetectMsfs_Click" Style="{StaticResource SecondaryActionButtonStyle}" Height="32"
+                                            ToolTip="Auto-detect installed MSFS 2024 / 2020 (MS Store or Steam)"/>
+                                    <Button Grid.Column="2" Margin="6 0 0 0" Content="Browse..." Click="BrowseMsfs_Click" Style="{StaticResource SecondaryActionButtonStyle}" Height="32"/>
+                                </Grid>
+
+                                <TextBlock x:Name="MsfsDetectStatusText" FontSize="11.5" Foreground="{DynamicResource BrandAeroBlue}" TextWrapping="Wrap" Margin="0 2 0 0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource AppCardStyle}" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="EXTERNAL TOOL LAUNCHER (OPTIONAL)" Style="{StaticResource SectionLabelStyle}" Margin="0 0 0 6"/>
+                                <TextBlock Text="Optionally launch a companion utility (e.g. MSFS Addons Linker, AutoFPS, FSUIPC) alongside HangarSort or MSFS."
+                                           FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}" TextWrapping="Wrap" Margin="0 0 0 12"/>
+
+                                <TextBlock Text="External Tool Executable" FontSize="12" FontWeight="Medium" Margin="0 0 0 4"/>
+                                <Grid Margin="0 0 0 10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="LaunchAppPathTextBox" materialDesign:HintAssist.Hint="Path to external .exe tool (optional)"/>
+                                    <Button Grid.Column="1" Margin="8 0 0 0" Content="Browse..." Click="BrowseApp_Click" Style="{StaticResource SecondaryActionButtonStyle}" Height="32"/>
+                                </Grid>
+
+                                <CheckBox x:Name="LaunchExternalWithMsfsCheckBox"
+                                          Content="Also launch External Tool automatically when clicking Launch MSFS"
+                                          FontSize="12.5"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ========================================== -->
+                    <!-- SECTION 3: GENERAL & ARCHIVES              -->
+                    <!-- ========================================== -->
+                    <StackPanel x:Name="PanelGeneral" Visibility="Collapsed">
+                        <Border Style="{StaticResource AppCardStyle}" Margin="0 0 0 14" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="APPEARANCE &amp; FILE HANDLING" Style="{StaticResource SectionLabelStyle}" Margin="0 0 0 10"/>
+
+                                <Grid Margin="0 0 0 14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="170"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Visual Theme" FontSize="13" FontWeight="Medium"/>
+                                        <TextBlock Text="Switch between Dark Slate avionics and Light interface." FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" x:Name="ThemeComboBox" VerticalAlignment="Center">
+                                        <ComboBoxItem Content="Dark (Slate)" Tag="dark"/>
+                                        <ComboBoxItem Content="Light" Tag="light"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <CheckBox x:Name="IncludeCompanionsCheckBox"
+                                          Content="Bundle companion manuals &amp; docs (manual.pdf, README.txt) from wrapper folders"
+                                          Margin="0 4" FontSize="12.5"/>
+
+                                <CheckBox x:Name="DeleteArchivesCheckBox"
+                                          Content="Delete archive files (.zip / .rar / .7z) after successful extraction"
+                                          Margin="0 4" FontSize="12.5"/>
+
+                                <CheckBox x:Name="UseRecycleBinCheckBox"
+                                          Content="Send deleted or replaced mod folders to Windows Recycle Bin"
+                                          Margin="0 4" FontSize="12.5"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource AppCardStyle}" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="ENCRYPTED ARCHIVE PASSWORDS (DPAPI PROTECTED)" Style="{StaticResource SectionLabelStyle}" Margin="0 0 0 8"/>
+
+                                <CheckBox x:Name="TryDefaultPasswordCheckBox"
+                                          Content="Automatically try saved password on encrypted archives"
+                                          Margin="0 0 0 10" FontSize="12.5"/>
+
+                                <StackPanel x:Name="PasswordOptionsPanel" Margin="18 0 0 0"
+                                            IsEnabled="{Binding IsChecked, ElementName=TryDefaultPasswordCheckBox}">
+                                    <RadioButton x:Name="UseDefaultPasswordRadio" GroupName="PasswordSource" Content="Use Default Password:" Margin="0 2 0 4"/>
+                                    <PasswordBox x:Name="DefaultPasswordInput"
+                                                 materialDesign:HintAssist.Hint="Default Password"
+                                                 Style="{DynamicResource MaterialDesignRevealPasswordBox}"
+                                                 Height="36" Margin="20 0 0 10"
+                                                 IsEnabled="{Binding IsChecked, ElementName=UseDefaultPasswordRadio}"/>
+                                    <RadioButton x:Name="UseLastUsedPasswordRadio" GroupName="PasswordSource" Content="Use Last Used Password (batch mode)" Margin="0 2 0 0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Bottom Footer Action Bar -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource BrandAvionicsDark}"
+                    BorderBrush="{DynamicResource BrandBorderBrush}"
+                    BorderThickness="0 1 0 0"
+                    Padding="22 12">
+                <Grid>
+                    <TextBlock x:Name="FooterHintText"
+                               Text="All settings are stored locally in settings.json"
+                               FontSize="11.5" Foreground="{DynamicResource SidebarSubTextBrush}"
+                               VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Cancel" IsCancel="True" Style="{StaticResource SubtleTextButtonStyle}" Margin="0 0 10 0" Padding="14 0"/>
+                        <Button x:Name="SaveSettingsButton" Content="Save Settings" IsDefault="True" Click="Save_Click" Style="{StaticResource PrimaryActionButtonStyle}" Padding="20 0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
