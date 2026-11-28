@@ -127,6 +127,8 @@ No installer required — HangarSort is 100% portable:
   Yes! You can use HangarSort purely to clean up and organize your addon storage folder while continuing to use Addons Linker, or use HangarSort's built-in Community Linker—it recognizes existing junctions and never deletes real folders.
 - **Does it work with both MSFS 2020 and MSFS 2024 (MS Store & Steam)?**
   Yes — it auto-detects both simulators for Community linking, SceneryIndexes cache clearing, and launching.
+- **Why does Windows SmartScreen show a warning?**
+  HangarSort is an unsigned open-source freeware tool (code-signing certificates require paid/enterprise verification). You can inspect the full source code and automated GitHub Actions builds at https://github.com/falcon939/HangarSort, verify the download against `SHA256SUMS.txt`, and click **More info → Run anyway** (or build directly from source).
 - **Where are the open-source licenses?**
   Click the **`(i)` About & Licenses** icon in the bottom-left sidebar or open `THIRD-PARTY-NOTICES.txt` in the app folder.
 ````

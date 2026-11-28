@@ -129,8 +129,7 @@ You can also double-click [launch.bat](launch.bat) to build (if needed) and laun
 
 ---
 
-## License, Code Signing & Third-Party Notices
+## License & Third-Party Notices
 
 - HangarSort is licensed under the [MIT License](LICENSE).
-- Release signing and privacy details are documented in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 - Third-party open-source libraries (including dynamically linked **7-Zip `7z.dll`** under GNU LGPL-2.1 + unRAR, **MaterialDesignThemes**, **CommunityToolkit.Mvvm**, **CsvHelper**, and **OpenStreetMap / Esri / OurAirports** data attributions) are documented in [THIRD-PARTY-NOTICES.txt](MsfsModOrganizer/THIRD-PARTY-NOTICES.txt) and accessible in-app via the **`(i)` About & Licenses** button.

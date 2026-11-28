@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   release:
-    name: Test, Package, Sign & Publish Release
+    name: Test, Package & Publish Release
     runs-on: windows-latest
 
     steps:
@@ -103,82 +103,22 @@ jobs:
             --output publish/standalone
           Copy-Item README.md publish/standalone/
 
-      - name: Package Release ZIPs
+      - name: Package Release ZIPs & SHA-256 Checksums
         shell: pwsh
         run: |
           $tag = "${{ steps.version.outputs.tag }}"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
 
+          $fxZip = "dist/HangarSort-$tag-win-x64.zip"
+          $scZip = "dist/HangarSort-$tag-win-x64-standalone.zip"
+
           Compress-Archive -Path "publish/framework-dependent/*" `
-            -DestinationPath "dist/HangarSort-$tag-win-x64.zip" `
+            -DestinationPath $fxZip `
             -CompressionLevel Optimal
 
           Compress-Archive -Path "publish/standalone/*" `
-            -DestinationPath "dist/HangarSort-$tag-win-x64-standalone.zip" `
+            -DestinationPath $scZip `
             -CompressionLevel Optimal
-
-      # Upload unsigned archives as workflow artifacts (required for SignPath GitHub provenance verification)
-      - name: Upload unsigned framework-dependent ZIP artifact
-        id: upload_fx
-        uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-win-x64
-          path: dist/HangarSort-${{ steps.version.outputs.tag }}-win-x64.zip
-          retention-days: 7
-
-      - name: Upload unsigned standalone ZIP artifact
-        id: upload_sc
-        uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-win-x64-standalone
-          path: dist/HangarSort-${{ steps.version.outputs.tag }}-win-x64-standalone.zip
-          retention-days: 7
-
-      # Optional SignPath Foundation code signing — runs automatically once SIGNPATH_API_TOKEN secret
-      # and SIGNPATH_ORG_ID / SIGNPATH_PROJECT_SLUG / SIGNPATH_POLICY_SLUG repository variables are configured.
-      - name: Sign framework-dependent ZIP with SignPath
-        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORG_ID != '' }}
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'HangarSort' }}
-          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'zip-signing' }}
-          github-artifact-id: ${{ steps.upload_fx.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: signed/fx
-
-      - name: Sign standalone ZIP with SignPath
-        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORG_ID != '' }}
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'HangarSort' }}
-          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'zip-signing' }}
-          github-artifact-id: ${{ steps.upload_sc.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: signed/sc
-
-      - name: Replace dist ZIPs with signed outputs (when SignPath ran)
-        if: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORG_ID != '' }}
-        shell: pwsh
-        run: |
-          $tag = "${{ steps.version.outputs.tag }}"
-          $signedFx = Get-ChildItem -Path "signed/fx" -Filter "*.zip" -Recurse | Select-Object -First 1
-          $signedSc = Get-ChildItem -Path "signed/sc" -Filter "*.zip" -Recurse | Select-Object -First 1
-          if ($signedFx) { Copy-Item $signedFx.FullName "dist/HangarSort-$tag-win-x64.zip" -Force }
-          if ($signedSc) { Copy-Item $signedSc.FullName "dist/HangarSort-$tag-win-x64-standalone.zip" -Force }
-          Write-Host "Using SignPath-signed release archives."
-
-      - name: Generate SHA-256 Checksums
-        shell: pwsh
-        run: |
-          $tag = "${{ steps.version.outputs.tag }}"
-          $fxZip = "dist/HangarSort-$tag-win-x64.zip"
-          $scZip = "dist/HangarSort-$tag-win-x64-standalone.zip"
 
           $hashes = @($fxZip, $scZip) | ForEach-Object {
             $h = (Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant()
