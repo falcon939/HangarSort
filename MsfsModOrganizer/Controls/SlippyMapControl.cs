@@ -49,8 +49,7 @@ namespace MsfsModOrganizer.Controls
         private static readonly object CacheLock = new();
 
         private static readonly string DiskTileCacheRoot = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".msfs_mod_organizer", "map_tiles");
+            Services.SettingsManager.DEFAULT_CONFIG_DIR, "map_tiles");
 
         private readonly Canvas _tileCanvas;
         private readonly Canvas _pinCanvas;

@@ -92,7 +92,7 @@ HangarSort is **100% portable** — no installer required:
 2. Extract to a folder of your choice (e.g. `C:\Tools\HangarSort\`).
 3. Run **`HangarSort.exe`**.
 
-> User settings, presets, overrides, and caches are stored in `%USERPROFILE%\.msfs_mod_organizer\`, so upgrading to a newer ZIP preserves all your settings automatically.
+> User settings, presets, overrides, and caches are stored in `%USERPROFILE%\.hangarsort\`, so upgrading to a newer ZIP preserves all your settings automatically.
 
 ---
 

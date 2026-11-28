@@ -111,8 +111,7 @@ namespace MsfsModOrganizer
         private static readonly object CacheLock = new();
 
         private static readonly string DiskCacheDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".msfs_mod_organizer", "flags");
+            Services.SettingsManager.DEFAULT_CONFIG_DIR, "flags");
 
         public static readonly DependencyProperty CountryCodeProperty =
             DependencyProperty.RegisterAttached(

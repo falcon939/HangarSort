@@ -9,8 +9,7 @@ namespace MsfsModOrganizer.Services
     public class OverrideManager
     {
         public static readonly string DEFAULT_OVERRIDES_FILE = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".msfs_mod_organizer", "mod_overrides.json");
+            SettingsManager.DEFAULT_CONFIG_DIR, "mod_overrides.json");
 
         private readonly string _overridesFilePath;
         private readonly IFileSystem _fileSystem;

@@ -27,8 +27,7 @@ namespace MsfsModOrganizer.Services
         public DatabaseDownloader(string? cachePath = null)
         {
             cacheDir = cachePath ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                ".msfs_mod_organizer", "data");
+                SettingsManager.DEFAULT_CONFIG_DIR, "data");
             
             if (!Directory.Exists(cacheDir))
                 Directory.CreateDirectory(cacheDir);

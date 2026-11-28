@@ -44,8 +44,7 @@ namespace MsfsModOrganizer.Services
     public class InstalledModsCache
     {
         public static readonly string DEFAULT_CACHE_FILE = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".msfs_mod_organizer", "installed_mods_cache_v3.json");
+            SettingsManager.DEFAULT_CONFIG_DIR, "installed_mods_cache_v3.json");
 
         private readonly IFileSystem _fileSystem;
         private readonly string _cacheFilePath;

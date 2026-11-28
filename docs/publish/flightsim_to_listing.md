@@ -115,7 +115,7 @@ No installer required — HangarSort is 100% portable:
 3. Run **`HangarSort.exe`**.
 4. Open **Settings** to set your **Source (Downloads)** folder, **Target Storage Library** folder, and click **Auto-Detect** for your **MSFS Community** folder.
 
-> **Upgrading:** Settings, presets, overrides, and caches are stored safely in `%USERPROFILE%\.msfs_mod_organizer\`, so extracting a new version preserves your entire configuration automatically.
+> **Upgrading:** Settings, presets, overrides, and caches are stored safely in `%USERPROFILE%\.hangarsort\`, so extracting a new version preserves your entire configuration automatically.
 
 ---
 

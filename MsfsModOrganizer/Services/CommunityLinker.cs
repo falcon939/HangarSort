@@ -30,8 +30,7 @@ namespace MsfsModOrganizer.Services
     public class CommunityLinker
     {
         public static readonly string DEFAULT_PRESETS_FILE = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".msfs_mod_organizer", "linker_presets_v1.json");
+            SettingsManager.DEFAULT_CONFIG_DIR, "linker_presets_v1.json");
 
         private readonly IFileSystem _fileSystem;
         private readonly string _presetsFilePath;

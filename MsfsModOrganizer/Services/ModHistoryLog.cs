@@ -29,8 +29,7 @@ namespace MsfsModOrganizer.Services
         private const int MaxEntries = 1000;
 
         public static readonly string DEFAULT_HISTORY_FILE = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".msfs_mod_organizer", "mod_history_v3.json");
+            SettingsManager.DEFAULT_CONFIG_DIR, "mod_history_v3.json");
 
         private readonly IFileSystem _fileSystem;
         private readonly string _historyFilePath;

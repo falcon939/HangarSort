@@ -5,7 +5,7 @@
 All user data lives outside the application folder in:
 
 ```text
-%USERPROFILE%\.msfs_mod_organizer\
+%USERPROFILE%\.hangarsort\
 ```
 
 - `settings.json` — Folder paths, theme, scenery Country/State rules, MSFS launcher, DPAPI-encrypted archive passwords
